@@ -1,14 +1,65 @@
-import { JSONPath } from "https://cdn.jsdelivr.net/npm/jsonpath-plus@10.3.0/+esm";
-import getSuggestions from "./suggestions.js";
+import printWithLayout from "../printWithLayout.js";
 
 let context = {};
-let activeIndex = -1;
-let currentSuggestions = [];
 
-const getInputEl = () => document.getElementById("jsonPathInputId");
-const getListEl = () => document.getElementById("jsonPathSuggestionsId");
-const getMatchCountEl = () => document.getElementById("matchCountId");
-const getSelectedPathEl = () => document.getElementById("selectedPathId");
+const countLines = (text) => (text === "" ? 0 : text.split(/\r?\n/).length);
+
+const updateLeftFooter = (validityText = null) => {
+    const { editors, state } = context;
+    const footerEl = document.getElementById("leftEditorFooterId");
+    if (!footerEl || !editors?.left) return;
+    const text = editors.left.getValue();
+    const modeLabel = state.activeTab === "ast" ? "AST (ESTree JSON)" : "Layout JSON";
+    let status = validityText;
+    if (!status) {
+        try {
+            JSON.parse(text);
+            status = "valid JSON";
+        } catch {
+            status = "invalid JSON";
+        }
+    }
+    const isOk = status === "valid JSON";
+    const statusClass = isOk ? "editor-footer-status is-ok" : "editor-footer-status is-err";
+    footerEl.innerHTML = `<span>${modeLabel} · ${state.activeFlavor}</span><span class="d-inline-flex align-items-center gap-2"><span>${countLines(text)} lines · ${text.length} chars</span><span class="${statusClass}">${status}</span></span>`;
+};
+
+const updateRightFooter = (jsText, statusText) => {
+    const { state } = context;
+    const footerEl = document.getElementById("rightEditorFooterId");
+    if (!footerEl) return;
+    const isOk = statusText === "built";
+    const statusClass = isOk ? "editor-footer-status is-ok" : "editor-footer-status is-err";
+    footerEl.innerHTML = `<span>JavaScript · ${state.groupLabel} (${state.activeFlavor})</span><span class="d-inline-flex align-items-center gap-2"><span>${countLines(jsText)} lines · ${jsText.length} chars</span><span class="${statusClass}">${statusText}</span></span>`;
+};
+
+const setStatus = (text, tone = "light") => {
+    const badge = document.getElementById("statusBadgeId");
+    badge.textContent = text;
+    badge.className = `badge rounded-pill border match-count-badge text-bg-${tone}`;
+};
+
+const saveCurrentBuffer = () => {
+    const { editors, state } = context;
+    const entry = state.working.get(state.activeFlavor);
+    if (!entry) return;
+    if (state.activeTab === "ast") entry.astText = editors.left.getValue();
+    else entry.layoutText = editors.left.getValue();
+};
+
+const renderButtons = () => {
+    const { state } = context;
+    document.querySelectorAll(".flavor-btn").forEach((btn) => {
+        const isActive = btn.dataset.flavor === state.activeFlavor;
+        btn.className = isActive
+            ? "btn btn-sm btn-primary flavor-btn"
+            : "btn btn-sm btn-outline-primary flavor-btn";
+    });
+    document.getElementById("astTabButtonId").className =
+        state.activeTab === "ast" ? "btn btn-primary" : "btn btn-outline-primary";
+    document.getElementById("layoutTabButtonId").className =
+        state.activeTab === "layout" ? "btn btn-primary" : "btn btn-outline-primary";
+};
 
 const copyWithFeedback = async (text, targetEl) => {
     await navigator.clipboard.writeText(text);
@@ -17,205 +68,76 @@ const copyWithFeedback = async (text, targetEl) => {
     window.setTimeout(() => { targetEl.textContent = originalText; }, 1200);
 };
 
-const parseFullJson = () => JSON.parse(context.editors.fullJson.get());
-
-const setMatchBadge = (text, tone = "light") => {
-    const badge = getMatchCountEl();
-    if (!badge) return;
-    badge.textContent = text;
-    badge.className = `badge rounded-pill border match-count-badge text-bg-${tone}`;
-};
-
-const closeSuggestions = () => {
-    const input = getInputEl();
-    const list = getListEl();
-    activeIndex = -1;
-    currentSuggestions = [];
-    if (list) {
-        list.hidden = true;
-        list.replaceChildren();
-    }
-    if (input) {
-        input.setAttribute("aria-expanded", "false");
-        input.removeAttribute("aria-activedescendant");
-    }
-};
-
-const highlightOption = (nextIndex) => {
-    const input = getInputEl();
-    const list = getListEl();
-    if (!list || currentSuggestions.length === 0) return;
-
-    const options = Array.from(list.querySelectorAll(".jsonpath-option"));
-    activeIndex = (nextIndex + options.length) % options.length;
-
-    options.forEach((opt, idx) => {
-        const isActive = idx === activeIndex;
-        opt.classList.toggle("is-active", isActive);
-        opt.setAttribute("aria-selected", String(isActive));
-        if (isActive) {
-            input?.setAttribute("aria-activedescendant", opt.id);
-            opt.scrollIntoView({ block: "nearest" });
-        }
-    });
-};
-
-const renderSuggestions = (items) => {
-    const input = getInputEl();
-    const list = getListEl();
-    if (!input || !list) return;
-
-    currentSuggestions = items;
-    activeIndex = -1;
-    list.replaceChildren();
-
-    if (items.length === 0) {
-        closeSuggestions();
-        return;
-    }
-
-    const fragment = document.createDocumentFragment();
-    items.forEach((item, idx) => {
-        const li = document.createElement("li");
-        li.id = `jsonPathOption-${idx}`;
-        li.className = "jsonpath-option";
-        li.setAttribute("role", "option");
-        li.setAttribute("aria-selected", "false");
-        li.dataset.path = item.path;
-
-        const label = document.createElement("span");
-        label.className = "jsonpath-option-label";
-        label.textContent = item.label;
-
-        const hint = document.createElement("span");
-        hint.className = "jsonpath-option-hint";
-        hint.textContent = item.hint;
-
-        li.append(label, hint);
-        fragment.append(li);
-    });
-
-    list.append(fragment);
-    list.hidden = false;
-    input.setAttribute("aria-expanded", "true");
-    input.removeAttribute("aria-activedescendant");
-};
-
-const updateSuggestions = () => {
-    const input = getInputEl();
-    if (!input) return;
-
-    try {
-        renderSuggestions(getSuggestions(parseFullJson(), input.value));
-    } catch {
-        closeSuggestions();
-    }
-};
-
-const runQuery = ({ strict = true } = {}) => {
-    const input = getInputEl();
-    if (!input) return;
-
-    const jsonPath = input.value.trim();
-    if (!jsonPath) {
-        setMatchBadge("enter path", "light");
-        return;
-    }
-
-    let fullJson;
-    try {
-        fullJson = parseFullJson();
-    } catch (err) {
-        setMatchBadge("invalid json", "danger");
-        if (strict) context.editors.resultJson.set(`Invalid JSON:\n${err.message}`);
-        return;
-    }
-
-    if (jsonPath.endsWith(".") || jsonPath.endsWith("[")) {
-        setMatchBadge("choose key", "light");
-        return;
-    }
-
-    try {
-        const matches = JSONPath({ path: jsonPath, json: fullJson });
-        const output = matches.length === 1 ? matches[0] : matches;
-        context.editors.resultJson.set(JSON.stringify(output, null, 2));
-        getSelectedPathEl().textContent = jsonPath;
-
-        if (matches.length === 0) setMatchBadge("0 matches", "warning");
-        else if (matches.length === 1) setMatchBadge("1 match", "success");
-        else setMatchBadge(`${matches.length} matches`, "primary");
-    } catch (err) {
-        setMatchBadge("invalid path", "danger");
-        if (strict) context.editors.resultJson.set(`Invalid JSONPath:\n${err.message}`);
-    }
-};
-
-const applySuggestionPath = (path) => {
-    const input = getInputEl();
-    if (!input || !path) return;
-    input.value = path;
-    runQuery({ strict: false });
-    updateSuggestions();
-    input.focus();
-};
-
 export const actions = {
     setContext: (nextContext) => {
         context = nextContext;
     },
 
-    queryJsonPathAction: () => {
-        runQuery({ strict: true });
-        closeSuggestions();
+    selectFlavorAction: (_event, matchElement) => {
+        const nextFlavor = matchElement.dataset.flavor;
+        const { editors, state } = context;
+        if (!nextFlavor || nextFlavor === state.activeFlavor) return;
+
+        saveCurrentBuffer();
+        state.activeFlavor = nextFlavor;
+        const entry = state.working.get(state.activeFlavor);
+        editors.left.setValue(state.activeTab === "ast" ? entry.astText : entry.layoutText);
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("flavor", state.activeFlavor);
+        window.history.replaceState({}, "", url);
+
+        renderButtons();
+        actions.buildJsAction();
     },
 
-    copyResultAction: (_event, matchElement) => {
-        copyWithFeedback(context.editors.resultJson.get(), matchElement);
+    showAstTabAction: () => {
+        const { editors, state } = context;
+        if (state.activeTab === "ast") return;
+        saveCurrentBuffer();
+        state.activeTab = "ast";
+        editors.left.setValue(state.working.get(state.activeFlavor).astText);
+        renderButtons();
+        updateLeftFooter();
     },
 
-    jsonPathFocusAction: () => {
-        updateSuggestions();
+    showLayoutTabAction: () => {
+        const { editors, state } = context;
+        if (state.activeTab === "layout") return;
+        saveCurrentBuffer();
+        state.activeTab = "layout";
+        editors.left.setValue(state.working.get(state.activeFlavor).layoutText);
+        renderButtons();
+        updateLeftFooter();
     },
 
-    jsonPathInputAction: () => {
-        updateSuggestions();
-        runQuery({ strict: false });
-    },
+    buildJsAction: () => {
+        const { editors, state } = context;
+        saveCurrentBuffer();
+        const entry = state.working.get(state.activeFlavor);
 
-    jsonPathKeydownAction: (event) => {
-        if (event.key === "ArrowDown") {
-            event.preventDefault();
-            if (currentSuggestions.length === 0) updateSuggestions();
-            highlightOption(activeIndex + 1);
-        } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            if (currentSuggestions.length === 0) updateSuggestions();
-            highlightOption(activeIndex <= 0 ? currentSuggestions.length - 1 : activeIndex - 1);
-        } else if (event.key === "Enter") {
-            event.preventDefault();
-            if (activeIndex >= 0 && currentSuggestions[activeIndex]) {
-                applySuggestionPath(currentSuggestions[activeIndex].path);
-                return;
-            }
-            runQuery({ strict: true });
-            closeSuggestions();
-        } else if (event.key === "Tab" && currentSuggestions.length > 0 && activeIndex >= 0) {
-            event.preventDefault();
-            applySuggestionPath(currentSuggestions[activeIndex].path);
-        } else if (event.key === "Escape") {
-            closeSuggestions();
+        try {
+            const ast = JSON.parse(entry.astText);
+            const layout = JSON.parse(entry.layoutText);
+            const jsCode = printWithLayout(ast, layout);
+            editors.right.setLanguage("javascript");
+            editors.right.setValue(jsCode);
+            document.getElementById("selectedKeyId").textContent = `${state.groupLabel} · ${state.activeFlavor} → js`;
+            const lineCount = countLines(jsCode);
+            setStatus(`${lineCount} lines`, "success");
+            updateLeftFooter("valid JSON");
+            updateRightFooter(jsCode, "built");
+        } catch (err) {
+            setStatus("invalid json", "danger");
+            const errorText = `// Error building JS:\n// ${err.message}`;
+            editors.right.setValue(errorText);
+            updateLeftFooter("invalid JSON");
+            updateRightFooter(errorText, "build error");
         }
     },
 
-    selectSuggestionAction: (_event, matchElement) => {
-        applySuggestionPath(matchElement.dataset.path);
-    },
-
-    handleDocumentPointerDownAction: (event) => {
-        if (!event.target?.closest?.(".jsonpath-combobox")) {
-            closeSuggestions();
-        }
+    copyJsAction: (_event, matchElement) => {
+        copyWithFeedback(context.editors.right.getValue(), matchElement);
     }
 };
 

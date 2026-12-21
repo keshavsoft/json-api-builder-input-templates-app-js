@@ -2,21 +2,12 @@ import editors from "./editors/index.js";
 import addListeners from "./addListeners/index.js";
 import actions from "./addListeners/actions.js";
 
-const bundleUrl = "../../json/v4/index.json";
+import templatesJson from 'https://keshavsoft.github.io/json-api-builder-input-templates-app-js/json/v1/templates.json' with { type: 'json' };
 
 const start = async () => {
-    const response = await fetch(bundleUrl);
-    if (!response.ok) {
-        throw new Error(`Failed to load ${bundleUrl}: ${response.status}`);
-    }
-    const indexJson = await response.json();
-
-    const editorApi = await editors({ indexJson });
-    addListeners({ editors: editorApi });
-
-    const jsonPath = new URLSearchParams(window.location.search).get("jsonPath");
-    if (jsonPath) document.getElementById("jsonPathInputId").value = jsonPath;
-    actions.queryJsonPathAction();
+    const editorInstances = await editors(templatesJson);
+    // addListeners({ editors: editorInstances, state });
+    // actions.buildJsAction();
 };
 
 start().catch(console.error);

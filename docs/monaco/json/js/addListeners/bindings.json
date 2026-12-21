@@ -1,37 +1,27 @@
 [
   {
     "event": "click",
-    "selector": "#queryJsonPathButtonId",
-    "action": "queryJsonPathAction"
+    "selector": ".flavor-btn",
+    "action": "selectFlavorAction"
   },
   {
     "event": "click",
-    "selector": "#copyResultButtonId",
-    "action": "copyResultAction"
-  },
-  {
-    "event": "focusin",
-    "selector": "#jsonPathInputId",
-    "action": "jsonPathFocusAction"
-  },
-  {
-    "event": "input",
-    "selector": "#jsonPathInputId",
-    "action": "jsonPathInputAction"
-  },
-  {
-    "event": "keydown",
-    "selector": "#jsonPathInputId",
-    "action": "jsonPathKeydownAction"
+    "selector": "#astTabButtonId",
+    "action": "showAstTabAction"
   },
   {
     "event": "click",
-    "selector": ".jsonpath-option",
-    "action": "selectSuggestionAction"
+    "selector": "#layoutTabButtonId",
+    "action": "showLayoutTabAction"
   },
   {
-    "event": "pointerdown",
-    "selector": "body",
-    "action": "handleDocumentPointerDownAction"
+    "event": "click",
+    "selector": "#buildJsButtonId",
+    "action": "buildJsAction"
+  },
+  {
+    "event": "click",
+    "selector": "#copyJsButtonId",
+    "action": "copyJsAction"
   }
 ]
