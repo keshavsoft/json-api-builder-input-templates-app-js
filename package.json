@@ -1,0 +1,45 @@
+{
+  "name": "json-api-builder-input-templates-app-js",
+  "version": "1.0.0",
+  "description": "Complete Hono app.js ASTs for KeshavSoft JSON API Builder.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.10"
+  },
+  "license": "MIT",
+  "author": "KeshavSoft",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keshavsoftjson-api-builder-input-templates-app-js.git"
+  },
+  "homepage": "https://keshavsoft.github.iojson-api-builder-input-templates-app-js/",
+  "bugs": {
+    "url": "https://github.com/keshavsoftjson-api-builder-input-templates-app-js/issues"
+  },
+  "keywords": [
+    "keshavsoft",
+    "json-api-builder",
+    "hono",
+    "estree",
+    "templates",
+    "app"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "check:json": "node scripts/check-json.mjs",
+    "prepack": "npm test"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
