@@ -20,16 +20,9 @@ function getHighestVersionDir(directory) {
 
 const latestVersion = getHighestVersionDir(srcDir);
 const entryFile = path.join(srcDir, latestVersion, "index.js");
-const { default: versionExport } = await import(pathToFileURL(entryFile).href);
+const { default: templates } = await import(pathToFileURL(entryFile).href);
 
-const payload = {
-    version: versionExport.version ?? latestVersion,
-    technology: versionExport.technology,
-    estrees: versionExport.estrees,
-    layouts: versionExport.layouts
-};
-
-const jsonText = `${JSON.stringify(payload, null, 2)}\n`;
+const jsonText = `${JSON.stringify(templates, null, 2)}\n`;
 
 const targetVersionDir = path.join(docsJsonDir, latestVersion);
 if (fs.existsSync(targetVersionDir)) {
@@ -37,6 +30,6 @@ if (fs.existsSync(targetVersionDir)) {
 }
 fs.mkdirSync(targetVersionDir, { recursive: true });
 
-fs.writeFileSync(path.join(targetVersionDir, "index.json"), jsonText, "utf8");
-fs.writeFileSync(path.join(docsJsonDir, "index.json"), jsonText, "utf8");
-console.log(`Exported ${latestVersion} JSON bundle to docs/json/${latestVersion}/index.json and docs/json/index.json`);
+fs.writeFileSync(path.join(targetVersionDir, "templates.json"), jsonText, "utf8");
+fs.writeFileSync(path.join(docsJsonDir, "templates.json"), jsonText, "utf8");
+console.log(`Exported ${latestVersion} JSON bundle to docs/json/${latestVersion}/templates.json and docs/json/templates.json`);
