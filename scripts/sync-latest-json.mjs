@@ -23,8 +23,9 @@ const entryFile = path.join(srcDir, latestVersion, "index.js");
 const { default: versionExport } = await import(pathToFileURL(entryFile).href);
 
 const payload = {
-    version: versionExport.version,
-    templates: versionExport.templates,
+    version: versionExport.version ?? latestVersion,
+    technology: versionExport.technology,
+    estrees: versionExport.estrees,
     layouts: versionExport.layouts
 };
 
