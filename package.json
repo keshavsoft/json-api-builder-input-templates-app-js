@@ -35,6 +35,7 @@
     "app"
   ],
   "scripts": {
+    "build:json": "node scripts/sync-latest-json.mjs",
     "test": "node --test",
     "check:json": "node scripts/check-json.mjs",
     "prepack": "npm test"
