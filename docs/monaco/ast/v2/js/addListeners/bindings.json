@@ -6,16 +6,6 @@
   },
   {
     "event": "click",
-    "selector": "#astTabButtonId",
-    "action": "showAstTabAction"
-  },
-  {
-    "event": "click",
-    "selector": "#layoutTabButtonId",
-    "action": "showLayoutTabAction"
-  },
-  {
-    "event": "click",
     "selector": "#buildJsButtonId",
     "action": "buildJsAction"
   },

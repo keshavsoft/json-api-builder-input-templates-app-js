@@ -13,30 +13,18 @@
 <body>
     <main class="container-fluid p-3 d-flex flex-column vh-100 gap-3">
         <nav class="studio-topbar" aria-label="Primary navigation">
-            <a class="studio-brand" href="../../index.html">templates-app-js</a>
-            <div class="studio-links">
-                <a href="../json/">Complete JSON</a>
-                <a class="is-current" href="../index.html">app</a>
-                <a href="../index.html">routes</a>
-                <a href="../index.html">end-points</a>
-                <a href="https://github.com/keshavsoft/templates-app-js" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://www.npmjs.com/package/templates-app-js" target="_blank" rel="noopener noreferrer">npm</a>
-            </div>
+            <span class="studio-brand">templates-app-js</span>
+            <div id="flavorNavId" class="flavor-nav" role="group" aria-label="app.js template flavors"></div>
         </nav>
 
         <div class="row g-3 flex-grow-1 min-h-0">
             <div class="col-6 d-flex min-h-0">
                 <div class="editor-card">
                     <div class="editor-controls">
-                        <label class="col-form-label">Flavors</label>
-                        <div id="flavorNavId" class="flavor-nav" role="group" aria-label="app.js template flavors"></div>
-                        <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="Editor view">
-                            <button id="astTabButtonId" class="btn btn-primary" type="button">AST</button>
-                            <button id="layoutTabButtonId" class="btn btn-outline-primary" type="button">Layout</button>
-                        </div>
-                        <button id="buildJsButtonId" class="btn btn-primary btn-sm text-nowrap" type="button">build js</button>
+                        <label class="col-form-label">Template JSON</label>
+                        <button id="buildJsButtonId" class="btn btn-primary btn-sm text-nowrap ms-auto" type="button">Render</button>
                     </div>
-                    <div id="leftEditorId" class="editor-host" aria-label="app.js AST or Layout editor"></div>
+                    <div id="leftEditorId" class="editor-host" aria-label="app.js template JSON editor"></div>
                     <div id="leftEditorFooterId" class="editor-footer" aria-live="polite"></div>
                 </div>
             </div>
