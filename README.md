@@ -4,6 +4,9 @@
 
 **Hono · ESTree · JSON · ESM**
 
+- **Docs (GitHub Pages):** https://keshavsoft.github.io/json-api-builder-input-templates-app-js/
+- **npm:** https://www.npmjs.com/package/json-api-builder-input-templates-app-js
+
 ## Why this package exists
 
 The JSON API Builder generates JavaScript from structured AST data. This package owns the complete **app templates** file structure. App, Routes and Endpoints are maintained independently so changes to one file type do not require unrelated template changes.
