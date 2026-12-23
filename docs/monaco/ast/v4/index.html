@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Complete JSON (v5) | json-api-builder-input-templates</title>
+    <link href="./styles/index.css" rel="stylesheet">
+</head>
+
+<body>
+    <main class="workspace">
+        <section class="editor-grid" aria-label="JSONPath playground">
+            <section class="editor-card" aria-label="Source JSON">
+                <div class="editor-controls">
+                    <label for="jsonPathInputId">JSONPath</label>
+                    <div class="jsonpath-combobox">
+                        <input id="jsonPathInputId" type="text" value="$.templates.app.simple" placeholder="$.key.path"
+                            aria-label="JSONPath expression" role="combobox" aria-autocomplete="list"
+                            aria-expanded="false" aria-controls="jsonPathSuggestionsId" autocomplete="off"
+                            spellcheck="false">
+                        <ul id="jsonPathSuggestionsId" class="jsonpath-suggestions" role="listbox" hidden></ul>
+                    </div>
+                    <button id="queryJsonPathButtonId" class="query-button" type="button">Show</button>
+                    <button id="buildJsButtonId" class="query-button" type="button">Build Js</button>
+                </div>
+                <div id="fullJsonEditorId" class="editor-host" aria-label="Editable source JSON"></div>
+                <footer class="editor-footer">Source ESTree AST JSON (<code>templates.routes.estree</code>)</footer>
+            </section>
+
+            <section class="editor-card" aria-label="JSONPath result">
+                <div class="editor-controls result-controls">
+                    <span id="selectedPathId" class="result-path">Result</span>
+                    <span id="matchCountId" class="match-count-badge" aria-live="polite"></span>
+                    <button id="copyResultButtonId" class="copy-button" type="button">Copy JSON</button>
+                </div>
+                <div id="resultJsonEditorId" class="editor-host" aria-label="JSONPath result JSON"></div>
+                <footer class="editor-footer">JSONPath query result</footer>
+            </section>
+
+            <section class="editor-card" aria-label="Step 2 JavaScript output">
+                <div class="editor-controls">
+                    <span class="result-path">Step 2</span>
+                    <button id="step2ButtonId" class="query-button" type="button">Step 2</button>
+                </div>
+                <div id="jsResultEditorId" class="editor-host" aria-label="Generated JavaScript"></div>
+                <footer class="editor-footer">Generated JavaScript (via <code>estree-printer</code>)</footer>
+            </section>
+        </section>
+    </main>
+
+    <footer class="workspace-footer">
+        <span>Single Source of Truth (Step 1 — <code>templates.routes.estree</code>):</span>
+        <a href="https://keshavsoft.github.io/json-api-builder-input-templates/json/v5/index.json" target="_blank" rel="noopener noreferrer">
+            https://keshavsoft.github.io/json-api-builder-input-templates/json/v5/index.json
+        </a>
+    </footer>
+
+    <script>
+        window.require = {
+            paths: {
+                vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs"
+            }
+        };
+        window.MonacoEnvironment = {
+            getWorkerUrl: function () {
+                const workerMain = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/base/worker/workerMain.js";
+                const workerSource = "self.MonacoEnvironment = { baseUrl: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/' }; importScripts('" + workerMain + "');";
+                return "data:text/javascript;charset=utf-8," + encodeURIComponent(workerSource);
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+    <script type="module" src="https://keshavsoft.github.io/dom-primitive-bindings/dist/v8/min.js"></script>
+    <script type="module" src="./js/index.js"></script>
+</body>
+
+</html>
